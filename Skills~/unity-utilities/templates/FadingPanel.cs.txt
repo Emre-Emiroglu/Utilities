@@ -1,0 +1,91 @@
+using System.Collections;
+using UnityEngine;
+using Utilities.Runtime;
+
+namespace __NAMESPACE__
+{
+    /// <summary>
+    /// Shows/hides a CanvasGroup with a fade. Keeps the coroutine handle, toggles input,
+    /// and can run in unscaled time (pause menus).
+    /// Put it on an always-active object; the panel stays active and is hidden by alpha 0.
+    /// </summary>
+    public sealed class __NAME__ : MonoBehaviour
+    {
+        #region Fields
+        [Header("__NAME__ Fields")]
+        [SerializeField] private CanvasGroup canvasGroup;
+        [SerializeField, Min(0f)] private float duration = 0.25f;
+        [SerializeField] private bool unscaledTime;
+        [SerializeField] private bool startHidden = true;
+        private Coroutine _fade;
+        #endregion
+
+        #region Getters
+        public bool IsVisible { get; private set; }
+        #endregion
+
+        #region Core
+        private void Awake()
+        {
+            if (!startHidden)
+            {
+                IsVisible = canvasGroup.alpha > 0f;
+                return;
+            }
+
+            canvasGroup.alpha = 0f;
+            SetInput(false);
+        }
+
+        private void OnDisable()
+        {
+            _fade = null;
+            canvasGroup.alpha = IsVisible ? 1f : 0f;
+        }
+        #endregion
+
+        #region Executes
+        public void Show() => Fade(true);
+        public void Hide() => Fade(false);
+
+        private void Fade(bool visible)
+        {
+            if (_fade != null)
+                StopCoroutine(_fade);
+
+            SetInput(visible);
+            float target = visible ? 1f : 0f;
+
+            IEnumerator routine = unscaledTime
+                ? FadeUnscaled(target)
+                : RuntimeUtilities.SetCanvasGroupAlpha(canvasGroup, target, duration);
+            _fade = StartCoroutine(routine);
+        }
+
+        private void SetInput(bool visible)
+        {
+            IsVisible = visible;
+            canvasGroup.interactable = visible;
+            canvasGroup.blocksRaycasts = visible;
+        }
+
+        private IEnumerator FadeUnscaled(float target)
+        {
+            float start = canvasGroup.alpha;
+
+            if (duration <= 0f)
+            {
+                canvasGroup.alpha = target;
+                yield break;
+            }
+
+            for (float t = 0f; t < 1f;)
+            {
+                t += Time.unscaledDeltaTime / duration;
+                canvasGroup.alpha = Mathf.Lerp(start, target, t);
+                yield return null;
+            }
+        }
+        #endregion
+    }
+}

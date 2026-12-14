@@ -15,10 +15,16 @@ namespace Utilities.Runtime
         /// </summary>
         /// <param name="canvasGroup">The CanvasGroup to modify.</param>
         /// <param name="targetValue">The target alpha value.</param>
-        /// <param name="duration">The duration of the fade.</param>
+        /// <param name="duration">The duration of the fade in seconds (scaled time). Zero or less sets the alpha immediately.</param>
         /// <returns>An IEnumerator for use in a coroutine.</returns>
         public static IEnumerator SetCanvasGroupAlpha(CanvasGroup canvasGroup, float targetValue, float duration = 1f)
         {
+            if (duration <= 0f)
+            {
+                canvasGroup.alpha = targetValue;
+                yield break;
+            }
+
             float t = 0f;
             float startValue = canvasGroup.alpha;
             
@@ -33,10 +39,10 @@ namespace Utilities.Runtime
         }
         
         /// <summary>
-        /// Shuffles a list of items randomly.
+        /// Shuffles a list of items randomly, in place (Fisher-Yates, UnityEngine.Random).
         /// </summary>
         /// <param name="ts">The list to shuffle.</param>
-        /// <returns>A new list with the shuffled items.</returns>
+        /// <returns>The same list instance, shuffled.</returns>
         public static List<T> Shuffle<T>(List<T> ts)
         {
             List<T> newList = ts;
@@ -51,10 +57,10 @@ namespace Utilities.Runtime
         }
         
         /// <summary>
-        /// Sorts a list of integers using the bubble sort algorithm.
+        /// Sorts a list of integers in ascending order, in place, using the bubble sort algorithm.
         /// </summary>
         /// <param name="ts">The list of integers to sort.</param>
-        /// <returns>A sorted list of integers.</returns>
+        /// <returns>The same list instance, sorted.</returns>
         public static IList<int> BubbleSort(IList<int> ts)
         {
             IList<int> newList = ts;

@@ -32,6 +32,25 @@ namespace Utilities.Tests.PlayMode.Tests
         }
 
         [UnityTest]
+        public IEnumerator SetCanvasGroupAlpha_ZeroOrNegativeDuration_SetsAlphaImmediately()
+        {
+            GameObject obj = new GameObject("Group", typeof(CanvasGroup));
+            CanvasGroup group = obj.GetComponent<CanvasGroup>();
+            group.alpha = 1f;
+
+            IEnumerator fade = RuntimeUtilities.SetCanvasGroupAlpha(group, 0f, 0f);
+            Assert.IsFalse(fade.MoveNext());
+            Assert.AreEqual(0f, group.alpha);
+
+            fade = RuntimeUtilities.SetCanvasGroupAlpha(group, 1f, -1f);
+            Assert.IsFalse(fade.MoveNext());
+            Assert.AreEqual(1f, group.alpha);
+
+            Object.Destroy(obj);
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator TimeCalculator_MeasuresTimeAccurately()
         {
             TimeCalculator.StartTimer();
