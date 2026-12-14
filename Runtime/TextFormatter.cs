@@ -38,25 +38,27 @@ namespace Utilities.Runtime
         /// </summary>
         /// <param name="totalSecond">The total time in seconds.</param>
         /// <param name="timeFormattingType">The formatting style (days, hours, minutes, seconds).</param>
-        /// <param name="withMilliSeconds">Indicates whether to include milliseconds.</param>
+        /// <param name="withMilliSeconds">Indicates whether to append hundredths of a second (two digits).</param>
         /// <returns>A string representing the formatted time duration.</returns>
         public static string FormatTime(double totalSecond,
             TimeFormattingTypes timeFormattingType = TimeFormattingTypes.DaysHoursMinutesSeconds,
             bool withMilliSeconds = false)
         {
             TimeSpan time = TimeSpan.FromSeconds(totalSecond);
-            int days = time.Days;
-            int hours = time.Hours;
-            int minutes = time.Minutes;
-            int seconds = time.Seconds;
-            int milliSeconds = (int)(totalSecond * 100);
-            milliSeconds %= 100;
 
             bool withDays = timeFormattingType == TimeFormattingTypes.DaysHoursMinutesSeconds;
             bool withHours = timeFormattingType is TimeFormattingTypes.DaysHoursMinutesSeconds
                 or TimeFormattingTypes.HoursMinutesSeconds;
             bool withMinutes = timeFormattingType is TimeFormattingTypes.DaysHoursMinutesSeconds
                 or TimeFormattingTypes.HoursMinutesSeconds or TimeFormattingTypes.MinutesSeconds;
+
+            // The largest shown unit carries the whole duration (e.g. 3661 s as MinutesSeconds is "61:01", not "01:01").
+            int days = time.Days;
+            int hours = withDays ? time.Hours : (int)time.TotalHours;
+            int minutes = withHours ? time.Minutes : (int)time.TotalMinutes;
+            int seconds = withMinutes ? time.Seconds : (int)time.TotalSeconds;
+            int milliSeconds = (int)(totalSecond * 100);
+            milliSeconds %= 100;
 
             string d = withDays ? Days : null;
             string h = withHours ? Hours : null;

@@ -1,8 +1,8 @@
 {
   "name": "com.emreemiroglu.utilities",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "displayName": "Utilities",
-  "description": "Utilities package includes utility tools commonly used in Unity projects. Designed to speed up tasks in your projects.",
+  "description": "Utilities package includes utility tools commonly used in Unity projects. Designed to speed up tasks in your projects. Ships with an AI agent skill.",
   "author": {
     "name": "Emre Emiroglu",
     "email": "emirogluemre08@gmail.com",
@@ -10,7 +10,10 @@
   },
   "keywords": [
     "utilities",
-    "unity"
+    "unity",
+    "ai",
+    "claude",
+    "skill"
   ],
   "repository": {
     "type": "git",

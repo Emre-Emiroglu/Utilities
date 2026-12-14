@@ -1,0 +1,63 @@
+using System.Globalization;
+using TMPro;
+using UnityEngine;
+using Utilities.Runtime;
+
+namespace __NAMESPACE__
+{
+    /// <summary>
+    /// Shows a number ("1.5k", "2.35M") or a duration ("01:05") with Utilities' TextFormatter.
+    /// Only reformats when the shown value changes.
+    /// </summary>
+    public sealed class __NAME__ : MonoBehaviour
+    {
+        #region Enums
+        private enum LabelModes { Number, Time }
+        #endregion
+
+        #region Fields
+        [Header("__NAME__ Fields")]
+        [SerializeField] private TMP_Text label;
+        [SerializeField] private LabelModes mode = LabelModes.Number;
+        [SerializeField] private TimeFormattingTypes timeFormat = TimeFormattingTypes.MinutesSeconds;
+        [SerializeField] private bool alwaysUseDot = true;
+        [SerializeField] private string prefix = "";
+        private long _shownValue = long.MinValue;
+        #endregion
+
+        #region Executes
+        /// <summary>
+        /// Number mode: the value itself. Time mode: remaining/elapsed seconds (rounded up, never negative).
+        /// </summary>
+        public void SetValue(float value)
+        {
+            long shown = mode == LabelModes.Time ? Mathf.CeilToInt(Mathf.Max(0f, value)) : Mathf.RoundToInt(value);
+
+            if (shown == _shownValue)
+                return;
+
+            _shownValue = shown;
+            label.SetText(prefix + Format((int)shown));
+        }
+
+        private string Format(int value)
+        {
+            CultureInfo previous = CultureInfo.CurrentCulture;
+
+            if (alwaysUseDot)
+                CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+
+            try
+            {
+                return mode == LabelModes.Time
+                    ? TextFormatter.FormatTime(value, timeFormat)
+                    : TextFormatter.FormatNumber(value);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previous;
+            }
+        }
+        #endregion
+    }
+}

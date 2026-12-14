@@ -1,0 +1,34 @@
+using UnityEditor;
+using UnityEngine;
+using Utilities.Editor;
+
+namespace __NAMESPACE__
+{
+    /// <summary>
+    /// Editor-only menu that creates the tags the project needs.
+    /// Place this file in an Editor folder (or an editor asmdef that references Utilities.Editor).
+    /// </summary>
+    public static class __NAME__
+    {
+        #region Constants
+        private static readonly string[] RequiredTags = { __TAGS__ };
+        #endregion
+
+        #region Executes
+        [MenuItem("Tools/__NAME__/Create Tags")]
+        private static void CreateTags()
+        {
+            foreach (string tag in RequiredTags)
+            {
+                if (string.IsNullOrWhiteSpace(tag))
+                    continue;
+
+                EditorUtilities.CreateTag(tag);
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log("Tags ready: " + string.Join(", ", RequiredTags));
+        }
+        #endregion
+    }
+}

@@ -33,8 +33,13 @@ namespace Utilities.Runtime
         #region Executes
         private void CalculateFPS()
         {
-            _timeLeft -= Time.deltaTime;
-            _accum += Time.timeScale / Time.deltaTime;
+            float deltaTime = Time.unscaledDeltaTime;
+
+            if (deltaTime <= 0f)
+                return;
+
+            _timeLeft -= deltaTime;
+            _accum += 1f / deltaTime;
             _frames++;
 
             if (!(_timeLeft <= 0))
